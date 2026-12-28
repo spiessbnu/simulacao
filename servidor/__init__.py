@@ -1,0 +1,1 @@
+"""Servidor da versão web."""
