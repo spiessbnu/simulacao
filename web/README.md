@@ -13,3 +13,7 @@ trazem essa marca no nome e no conteúdo.
   `debate_core.py`. Na versão com FastAPI, uma classe com os mesmos métodos
   substitui esta e passa a chamar o servidor.
 - `app.js`, `index.html`, `estilo.css`: telas e controles.
+- `assets/<nome>.png`: retratos originais, usados nos cartões e na transcrição.
+  `assets/<nome>-ouvindo.png` e `-falando.png`: as mesmas pessoas com corpo,
+  geradas por `python web/arte/corpo_original.py` (requer Pillow e numpy). O
+  rosto é o do retrato; braços e mãos vêm do modelo 3D em `arte/anatomia.py`.

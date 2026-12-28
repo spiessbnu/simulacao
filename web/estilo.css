@@ -98,7 +98,7 @@ legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
 .barra h1 { flex: 1; font-size: clamp(26px, 2.8vw, 34px); }
 .etiqueta { background: var(--ouro); padding: 4px 10px; font-weight: 700; font-size: 14px; white-space: nowrap; }
 .palco { position: relative; display: flex; flex-direction: column; gap: 14px; }
-.sala { flex: 1; min-height: 210px; position: relative; container-type: size; --p: min(17cqw, 37cqh); }
+.sala { flex: 1; min-height: 210px; position: relative; container-type: size; --p: min(22cqw, 56cqh); }
 .lousa {
   position: absolute; top: 0; left: 50%; translate: -50%; width: 88%; height: 34cqh; background: #fff;
   border: 6px solid var(--azul); display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
@@ -109,21 +109,19 @@ legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
 .lousa i { display: block; width: 30%; height: 8px; background: var(--azul-claro); margin: 6px 0; }
 .lousa b { display: block; height: 100%; background: var(--ouro); }
 .lugar { position: absolute; width: var(--p); translate: -50%; text-align: center; line-height: 0; }
-.lugar.prof { left: 75%; top: 5cqh; }
-.lugar.est { bottom: 0; }
-.lugar .busto { display: block; width: 100%; transform-origin: 50% 100%; transition: transform .2s steps(4); }
-.lugar .mesa { display: block; position: relative; width: 104%; max-width: none; margin: -14% -2% 0; }
+.lugar.prof { left: 75%; top: 2cqh; }
+.lugar.est { bottom: 0; z-index: 1; }
+.lugar .busto { display: block; width: 100%; }
 .lugar strong {
   position: relative; display: inline-block; margin-top: -4px; padding: 0 8px; background: var(--creme);
   font: clamp(18px, 2.6cqw, 23px)/1.4 var(--pixel); white-space: nowrap;
 }
-.est strong { margin-top: calc(var(--p) * -.34); vertical-align: top; }
-.lugar.fala .busto { transform: scale(1.14); }
+.est strong { margin-top: calc(var(--p) * -.14); vertical-align: top; }
+.prof strong { position: absolute; bottom: 0; left: 50%; translate: -50%; }
 .lugar.fala strong { background: var(--azul); color: #fff; }
-.lugar.fala { z-index: 1; }
 .lugar.prepara { z-index: 2; }
 .pensa {
-  position: absolute; top: 0; right: -22%; padding: 0 10px; background: #fff; box-shadow: 0 0 0 3px var(--marrom);
+  position: absolute; top: 0; right: 0; padding: 0 10px; background: #fff; box-shadow: 0 0 0 3px var(--marrom);
   font: 28px/26px var(--pixel); display: none;
 }
 .lugar.prepara .pensa { display: block; }
@@ -173,6 +171,8 @@ dialog h3 { margin: 18px 0 6px; }
 dialog > .principal { margin-top: 18px; }
 .p-topo { display: flex; gap: 18px; align-items: end; }
 
+/* Ampliação exata de 2x ou 3x, para os pixels ficarem do mesmo tamanho */
+@media (min-width: 1250px) and (min-height: 780px) { .sala { --p: round(down, min(22cqw, 56cqh), 94px); } }
 @media (max-width: 1000px) {
   .turma { grid-template-columns: minmax(0, 1fr); }
   #estudantes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -185,8 +185,9 @@ dialog > .principal { margin-top: 18px; }
   .barra { flex-wrap: wrap; padding: 10px; }
   .barra h1 { flex-basis: 100%; }
   .etiqueta { margin-right: auto; }
-  .sala { flex: none; height: min(74vw, 340px); --p: min(21cqw, 39cqh); }
+  .sala { flex: none; height: min(74vw, 340px); --p: min(24.5cqw, 58cqh); }
   .balao { height: auto; min-height: 200px; }
+  .pensa { font-size: 20px; line-height: 16px; padding: 0 6px; top: -16px; }
   .controles { position: sticky; bottom: 0; z-index: 2; padding: 6px 0; background: var(--piso); }
   .controles button { flex: 1; min-width: 0 !important; padding: 6px; }
   .controles { flex-wrap: nowrap; }

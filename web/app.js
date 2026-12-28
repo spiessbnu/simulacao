@@ -6,6 +6,7 @@
     return e;
   };
   const foto = (nome) => `assets/${nome}.png`;
+  const pose = (nome, falando) => `assets/${nome}-${falando ? "falando" : "ouvindo"}.png`;
   const professores = Object.keys(PERSONAGENS).filter((n) => PERSONAGENS[n].papel === "professor");
   const estudantes = Object.keys(PERSONAGENS).filter((n) => PERSONAGENS[n].papel === "estudante");
   const MODELOS = ["gpt-6-luna", "gpt-4o-mini"];
@@ -134,11 +135,9 @@
   const montarSala = () => {
     $("lugares").replaceChildren(...d.turma.map((nome, i) => {
       const lugar = novo("div", { className: `lugar ${i ? "est" : "prof"}` },
-        novo("img", { className: "busto", src: foto(nome), alt: "", width: 256, height: 256 }));
-      if (i) {
-        lugar.style.left = `${[13, 37.5, 62.5, 87][i - 1]}%`;
-        lugar.append(novo("img", { className: "mesa", src: "assets/carteira.png", alt: "", width: 309, height: 221 }));
-      }
+        novo("img", { className: "busto", src: pose(nome, false), alt: "", width: 94, height: i ? 114 : 92 }));
+      if (i) lugar.style.left = `${[12.5, 37.5, 62.5, 87.5][i - 1]}%`;
+      new Image().src = pose(nome, true); // carrega antes, para o gesto não piscar
       const pensa = novo("span", { className: "pensa" }, novo("i", { textContent: "." }), novo("i", { textContent: "." }), novo("i", { textContent: "." }));
       lugar.append(novo("strong", { textContent: PERSONAGENS[nome].nome }), pensa);
       lugar.dataset.nome = nome;
@@ -241,6 +240,8 @@
     for (const l of $("lugares").children) {
       const n = l.dataset.nome;
       l.classList.toggle("fala", n === falante);
+      const src = pose(n, n === falante);
+      if (l.firstChild.getAttribute("src") !== src) l.firstChild.src = src;
       l.classList.toggle("prepara", !!p && !p.erro && n === p.falante);
       l.classList.toggle("pronta", !!p?.texto);
     }

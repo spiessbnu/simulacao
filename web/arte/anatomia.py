@@ -84,9 +84,15 @@ def mao(punho, direcao, palma, polegar_dir, flexao, abertura=0, polegar=(40, 20,
     return partes
 
 
-def braco(ombro, cotovelo, punho):
+def braco(ombro, cotovelo, punho, manga_longa=False):
     """Antebraço com o volume do músculo perto do cotovelo e punho fino."""
     u, f = cotovelo - ombro, punho - cotovelo
+    if manga_longa:  # o cotovelo e o antebraço ficam dentro do tecido
+        return {
+            "manga": [(ombro, ombro + u * 0.3, 7.6, 7.6), (ombro + u * 0.3, cotovelo, 7.6, 6.0)],
+            "manga_antebraco": [(cotovelo, cotovelo + f * 0.3, 6.0, 6.0), (cotovelo + f * 0.3, cotovelo + f * 0.9, 6.0, 4.6)],
+            "punho": [(cotovelo + f * 0.85, punho, 3.4, 3.0)],
+        }
     return {
         "antebraco": [(cotovelo, cotovelo + f * 0.28, 4.3, 5.1), (cotovelo + f * 0.28, cotovelo + f * 0.65, 5.1, 4.0),
                       (cotovelo + f * 0.65, punho, 4.0, 3.1), (punho, punho + un(f) * 1.5, 3.1, 3.0)],
@@ -105,20 +111,21 @@ def campo(p, partes):
     """Distância à superfície e índice da parte mais próxima."""
     d = np.full(len(p), 1e9)
     quem = np.zeros(len(p), int)
+    nomes = [n for n, _ in partes]
     for i, (nome, ossos) in enumerate(partes):
         e = np.full(len(p), 1e9)
-        k = 1.2 if nome in ("palma", "antebraco", "braco", "manga") else 0.35
+        k = 1.2 if nome in ("palma", "antebraco", "braco", "manga", "manga_antebraco") else 0.35
         for o in ossos:
             f = dist_seg(p, *o)
             h = np.maximum(k - np.abs(e - f), 0) / k
             e = np.minimum(e, f) - h * h * k / 4
-        if nome == "manga":  # barra reta da manga
+        if nome == "manga" and "antebraco" in nomes or nome == "manga_antebraco":  # barra reta
             a, b = ossos[0][0], ossos[-1][1]
             e = np.maximum(e, (p - b) @ un(b - a))
         troca = e < d
         quem[troca] = i
         # funde a pele entre partes vizinhas, menos a manga
-        if nome == "manga":
+        if nome.startswith("manga") and "antebraco" in nomes or nome == "punho":
             d = np.minimum(d, e)
         else:
             k = 0.8
