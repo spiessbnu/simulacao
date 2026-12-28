@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Debate em sala simulada</title>
-<meta name="claude:search" content="Protótipo navegável de uma simulação de debate em sala de aula, em pixel art. A pessoa escolhe a pauta, um professor e quatro estudantes, acompanha as falas em sequência, com pausa, avanço, volta e velocidade, e vê a contagem de falas no fim. As falas são de exemplo. Parece um jogo de diálogo ou visual novel.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+15&display=swap">
 <link rel="stylesheet" href="estilo.css">
@@ -18,7 +17,7 @@
     </div>
     <img src="assets/furb.png" alt="FURB" width="86" height="64">
   </header>
-  <p class="aviso">Este é um protótipo para testar a tela. As falas são de exemplo, escritas à mão. Não vieram dos agentes e não são dados da pesquisa.</p>
+  <p class="aviso">As falas são geradas por inteligência artificial, a partir de personas fictícias. Podem trazer erros, estereótipos e referências inventadas.</p>
 
   <section class="quadro" aria-labelledby="t-turma">
     <div class="linha-titulo">
@@ -60,15 +59,19 @@
         <label class="opcao"><input type="radio" name="modelo" id="m-novo" value="gpt-6-luna"><span><b>Novo (recomendado)</b><br>gpt-6-luna</span></label>
         <label class="opcao"><input type="radio" name="modelo" id="m-antigo" value="gpt-4o-mini"><span><b>Antigo, usado no artigo</b><br><span id="nota-antigo">gpt-4o-mini, disponível até 14/1/2027</span></span></label>
       </fieldset>
-      <label class="chave">Sua chave da OpenAI
-        <input type="text" id="campo-openai" disabled value="Não é necessária neste protótipo">
-      </label>
-      <p class="nota">Modelo e chave são demonstrativos: nada é enviado à OpenAI.</p>
+      <div class="chave">
+        <label for="campo-openai">Sua chave da OpenAI</label>
+        <div>
+          <input type="text" id="campo-openai" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cole aqui (começa com sk-)" aria-describedby="nota-chave">
+          <button type="button" id="ver-chave" aria-pressed="false">Ocultar</button>
+        </div>
+      </div>
+      <p class="nota" id="nota-chave">A chave não é gravada: some ao fechar ou recarregar a página. O uso é cobrado na sua conta da OpenAI. <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">Criar uma chave</a></p>
     </section>
   </div>
 
   <footer class="iniciar">
-    <p id="resumo"></p>
+    <div><p id="resumo"></p><p id="erro-iniciar" role="alert"></p></div>
     <button type="button" class="principal" id="iniciar">Iniciar debate</button>
   </footer>
 </main>
@@ -76,7 +79,7 @@
 <main id="debate" hidden>
   <header class="barra">
     <h1 id="d-pauta"></h1>
-    <span class="etiqueta">Falas de exemplo</span>
+    <span class="etiqueta">Falas geradas por IA</span>
     <button type="button" id="abrir-opcoes">Opções</button>
     <button type="button" id="encerrar">Encerrar</button>
   </header>
@@ -130,7 +133,7 @@
     </section>
     <section class="quadro" aria-labelledby="t-baixar">
       <h2 id="t-baixar">Transcrição</h2>
-      <p>Os arquivos saem marcados como exemplo, para não se misturarem aos dados da pesquisa.</p>
+      <p>O debate não fica salvo no programa. Baixe o que quiser guardar.</p>
       <div class="botoes" id="baixar">
         <button type="button" data-formato="txt">Baixar texto</button>
         <button type="button" data-formato="csv">Baixar CSV</button>
@@ -159,17 +162,13 @@
   <h2 id="o-titulo">Opções</h2>
   <label class="opcao"><input type="checkbox" id="digitacao"><span>Mostrar a fala letra por letra</span></label>
   <label class="opcao"><input type="checkbox" id="texto-grande"><span>Texto maior</span></label>
-  <h3>Para testar</h3>
-  <button type="button" id="simular">Simular falha de conexão</button>
-  <p class="nota" id="simular-nota" role="status">Mostra o que acontece quando o modelo não responde.</p>
   <h3>Teclado</h3>
   <p>Espaço ou seta para a direita avança. Seta para a esquerda volta. P liga ou pausa o modo automático.</p>
   <button type="button" class="principal" data-fechar>Fechar</button>
 </dialog>
 
 <script src="dados.js"></script>
-<script src="falas_exemplo.js"></script>
-<script src="fonte_exemplo.js"></script>
+<script src="fonte_servidor.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

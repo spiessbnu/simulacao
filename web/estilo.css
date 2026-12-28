@@ -81,8 +81,13 @@ input[type=radio], input[type=checkbox] { width: 20px; height: 20px; margin: 2px
 .passos output { width: 48px; text-align: center; font: 32px var(--pixel); }
 fieldset { border: 0; margin: 14px 0; padding: 0; }
 legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
-.chave { display: block; font-weight: 700; margin-bottom: 12px; }
-.chave input { display: block; width: calc(100% - 8px); margin: 8px 4px; padding: 10px 12px; background: #e9e4c4; color: #5f4e39; }
+.chave { font-weight: 700; margin-bottom: 8px; }
+.chave div { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.chave input { flex: 1; margin: 4px; padding: 10px 12px; background: var(--branco); }
+.chave input.oculta { -webkit-text-security: disc; }
+.chave button { flex: none; min-width: 106px; }
+.nota a { color: var(--azul); }
+#erro-iniciar { color: #a32a0c; font-weight: 700; }
 .iniciar {
   position: sticky; bottom: 0; z-index: 2; margin: 28px 0 0; padding: 12px 22px;
   display: flex; justify-content: space-between; align-items: center; gap: 16px;
@@ -132,7 +137,7 @@ legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
 .balao { position: relative; flex: none; height: clamp(180px, 34vh, 290px); margin: 0 4px; padding: 14px 20px; overflow-y: auto; background: var(--branco); }
 .balao h2 { margin-bottom: 6px; }
 .balao h2 small { font: 14px var(--texto); }
-#b-texto { font-size: var(--fala); max-width: 78ch; }
+#b-texto { font-size: var(--fala); max-width: 78ch; white-space: pre-wrap; }
 #b-texto span { color: transparent; }
 .grande { --fala: 23px; }
 .aviso-erro { background: #ffe0d6; box-shadow: 0 0 0 4px #a32a0c; position: absolute; left: 4px; right: 4px; bottom: 66px; padding: 6px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }

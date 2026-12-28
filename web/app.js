@@ -37,6 +37,19 @@
   };
 
   // ---------- Tela de preparação ----------
+  let criando = false; // enquanto o servidor confere a chave
+
+  // A chave vive só no campo da página. Nunca vai para `config`, que é gravado
+  // no navegador, nem para os arquivos exportados.
+  const lerChave = () => $("campo-openai").value.trim();
+  $("ver-chave").onclick = () => {
+    const oculta = $("campo-openai").classList.toggle("oculta");
+    $("ver-chave").textContent = oculta ? "Mostrar" : "Ocultar";
+    $("ver-chave").setAttribute("aria-pressed", oculta);
+  };
+  $("campo-openai").oninput = () => { $("erro-iniciar").textContent = ""; };
+  $("campo-openai").onkeydown = (e) => { if (e.key === "Enter" && !$("iniciar").disabled) iniciar(); };
+
   const cartao = (nome) => {
     const p = PERSONAGENS[nome];
     const escolher = novo("button", { type: "button", className: "escolher" }, novo("img", { src: foto(nome), alt: "", width: 256, height: 256 }), p.nome, novo("span", { textContent: p.curto }));
@@ -79,8 +92,10 @@
     $("rodadas").textContent = config.rodadas;
     $("menos").disabled = config.rodadas <= 5;
     $("mais").disabled = config.rodadas >= 10;
-    $("nota-rodadas").textContent = `${config.rodadas * 5} falas depois da abertura.` + (config.rodadas > 5 ? " No protótipo, algumas falas de exemplo podem se repetir." : "");
-    $("iniciar").disabled = faltam > 0;
+    $("nota-rodadas").textContent = `${config.rodadas * 5} falas depois da abertura.`;
+    $("iniciar").disabled = faltam > 0 || criando;
+    $("iniciar").textContent = criando ? "Conferindo…" : "Iniciar debate";
+    $("erro-iniciar").textContent = "";
     $("resumo").textContent = [config.professor, ...config.estudantes].map((n) => PERSONAGENS[n].nome).join(", ") + `. ${PAUTAS[config.pauta].titulo}, ${config.rodadas} rodadas.`;
   };
 
@@ -109,21 +124,35 @@
   let relogio = 0;
   const parar = () => { clearTimeout(relogio); relogio = 0; };
 
-  const iniciar = () => {
-    parar();
-    const semente = Math.floor(Math.random() * 1e9);
+  const iniciar = async () => {
+    if (criando) return;
+    const chave = lerChave();
+    const pauta = PAUTAS[config.pauta];
     const turma = [config.professor, ...config.estudantes];
-    const fonte = new FonteExemplo({ pauta: config.pauta, turma, semente });
+    const { modelo, rodadas } = config;
+    let fonte = null;
+    let motivo = chave ? "" : "Cole a sua chave da OpenAI para começar.";
+    if (chave) {
+      criando = true;
+      pintarPreparo();
+      try { fonte = await FonteServidor.criar({ chave, modelo, pauta: pauta.titulo, turma, rodadas }); }
+      catch (e) { motivo = e.message; }
+      criando = false;
+      pintarPreparo();
+    }
+    if (!fonte) {
+      $("erro-iniciar").textContent = motivo;
+      if (!chave) $("campo-openai").focus();
+      return;
+    }
     d = {
-      fonte, turma, semente, pauta: PAUTAS[config.pauta].titulo, modelo: config.modelo, rodadas: config.rodadas,
-      total: config.rodadas * turma.length, inicio: new Date(), falas: [{ ...fonte.abertura(), abertura: true }],
-      vista: 0, letras: 0, tocando: false, esperando: false, proxima: null,
+      fonte, turma, pauta: pauta.titulo, modelo, rodadas, total: rodadas * turma.length,
+      falas: [{ turno: 0, falante: turma[0], texto: pauta.texto, gerada: false, abertura: true }],
+      vista: 0, letras: 0, tocando: false, esperando: false, proxima: null, salvas: 1,
     };
     $("d-pauta").textContent = d.pauta;
-    $("d-modelo").textContent = `Modelo: ${d.modelo} (demonstrativo)`;
+    $("d-modelo").textContent = `Modelo: ${d.modelo}`;
     $("lista").replaceChildren();
-    $("simular").disabled = false;
-    $("simular-nota").textContent = "Mostra o que acontece quando o modelo não responde.";
     montarSala();
     mostrar("debate");
     itemTranscricao(0);
@@ -145,18 +174,19 @@
     }));
   };
 
-  // Sorteia e prepara a fala seguinte enquanto a atual é lida, como no PyGame.
+  // Pede a fala seguinte enquanto a atual é lida, como no PyGame. Quem fala já
+  // foi sorteado no servidor; repetir após um erro mantém a mesma pessoa.
   const preparar = () => {
     if (d.falas.length > d.total) { d.proxima = null; return; }
-    d.proxima = { falante: d.proxima?.erro ? d.proxima.falante : d.fonte.sortear(), texto: null, erro: false };
+    d.proxima = { falante: d.fonte.proximo, fala: null, erro: "" };
     const debate = d;
     const pedido = d.proxima;
-    debate.fonte.gerar(pedido.falante).then(
-      (texto) => { pedido.texto = texto; },
-      () => { pedido.erro = true; debate.tocando = false; },
+    debate.fonte.gerar(d.falas.length).then(
+      (fala) => { pedido.fala = fala; },
+      (e) => { pedido.erro = e.message; debate.tocando = false; },
     ).then(() => {
       if (d !== debate || $("debate").hidden) return;
-      if (debate.esperando && pedido.texto) avancar();
+      if (debate.esperando && pedido.fala) avancar();
       else { if (pedido.erro) debate.esperando = false; pintarDebate(); }
     });
   };
@@ -206,10 +236,9 @@
     if (!naUltima()) { exibir(d.vista + 1, true); return; }
     if (d.falas.length > d.total) { encerrar(); return; }
     if (d.proxima.erro) return;
-    if (!d.proxima.texto) { parar(); d.esperando = true; pintarDebate(); return; }
+    if (!d.proxima.fala) { parar(); d.esperando = true; pintarDebate(); return; }
     d.esperando = false;
-    d.falas.push({ falante: d.proxima.falante, texto: d.proxima.texto });
-    d.fonte.registrar(d.proxima.falante);
+    d.falas.push(d.proxima.fala);
     itemTranscricao(d.falas.length - 1);
     preparar();
     exibir(d.falas.length - 1);
@@ -243,7 +272,7 @@
       const src = pose(n, n === falante);
       if (l.firstChild.getAttribute("src") !== src) l.firstChild.src = src;
       l.classList.toggle("prepara", !!p && !p.erro && n === p.falante);
-      l.classList.toggle("pronta", !!p?.texto);
+      l.classList.toggle("pronta", !!p?.fala);
     }
     $("contador").textContent = d.vista ? `Fala ${d.vista} de ${d.total}` : "Abertura";
     $("progresso").style.width = `${(100 * d.vista) / d.total}%`;
@@ -254,7 +283,7 @@
     $("tocar").textContent = d.tocando ? "Pausar" : "Automático";
     $("tocar").setAttribute("aria-pressed", d.tocando);
     $("erro").hidden = !p?.erro;
-    if (p?.erro) $("erro-texto").textContent = `${PERSONAGENS[p.falante].nome} não conseguiu responder. O debate ficou pausado e nada foi perdido.`;
+    if (p?.erro) $("erro-texto").textContent = `${p.erro} O que já foi dito está preservado.`;
     [...$("lista").children].forEach((li, i) => {
       if (i !== d.vista) { li.firstChild.removeAttribute("aria-current"); return; }
       if (li.firstChild.hasAttribute("aria-current")) return;
@@ -286,11 +315,6 @@
   $("texto-grande").checked = config.grande;
   $("texto-grande").onchange = (e) => { config.grande = e.target.checked; guardar(); aplicarTamanho(); };
   aplicarTamanho();
-  $("simular").onclick = () => {
-    d.fonte.falharProxima = true;
-    $("simular").disabled = true;
-    $("simular-nota").textContent = "Pronto. A próxima fala a ser preparada vai falhar uma vez. Feche e continue avançando.";
-  };
   for (const b of document.querySelectorAll("[data-fechar]")) b.onclick = () => b.closest("dialog").close();
 
   addEventListener("keydown", (e) => {
@@ -330,49 +354,52 @@
   };
 
   $("rever").onclick = () => { mostrar("debate"); exibir(d.vista, true); };
-  $("repetir-turma").onclick = () => iniciar();
-  $("outra").onclick = () => { d = null; mostrar("preparar"); };
-
-  const MARCA = "EXEMPLO: falas escritas à mão para o protótipo, não geradas por modelo. Não são dados da pesquisa.";
-  const exportar = {
-    txt: () => [MARCA, "", `Pauta: ${d.pauta}`, `Turma: ${d.turma.map((n) => PERSONAGENS[n].nome).join(", ")}`, "",
-      ...d.falas.map((f, i) => `[${i}] ${PERSONAGENS[f.falante].nome}: ${f.texto}\n`)].join("\n"),
-    // BOM no início, para o Excel reconhecer os acentos.
-    csv: () => "\ufeff" + [["turno", "falante", "papel", "texto", "pauta", "origem"],
-      ...d.falas.map((f, i) => [i, f.falante, PERSONAGENS[f.falante].papel, f.texto, d.pauta, "exemplo_prototipo"])]
-      .map((l) => l.map((c) => `"${String(c).replaceAll('"', '""')}"`).join(",")).join("\r\n"),
-    json: () => JSON.stringify({
-      origem: "exemplo_prototipo", aviso: MARCA, pauta: d.pauta, turma: d.turma, rodadas: d.rodadas,
-      modelo_selecionado: d.modelo, modelo_usado: null, semente_demonstracao: d.semente, inicio: d.inicio.toISOString(),
-      falas: d.falas.map((f, i) => ({ turno: i, falante: f.falante, texto: f.texto, abertura: !!f.abertura })),
-    }, null, 2),
+  // Falas geradas custam dinheiro e só existem nesta página até serem baixadas.
+  const semSalvar = () => !!d && d.falas.length > d.salvas;
+  const deixarDebate = () => {
+    if (semSalvar() && !confirm("Este debate ainda não foi baixado e será perdido. Continuar?")) return false;
+    d.fonte.descartar();
+    d = null;
+    mostrar("preparar");
+    return true;
   };
+  addEventListener("beforeunload", (e) => { if (semSalvar()) e.preventDefault(); });
+  $("repetir-turma").onclick = () => { if (deixarDebate()) iniciar(); };
+  $("outra").onclick = deixarDebate;
+
+  // Mesmos campos da coleta de referência (coleta/coletar.py), para que os
+  // roteiros de análise leiam os dois. `gerada: false` marca a abertura.
+  const CAMPOS = ["turno", "falante", "gerada", "pauta_na_memoria", "modelo_resposta", "system_fingerprint",
+    "finish_reason", "tokens_entrada", "tokens_saida", "texto"];
+  const exportaveis = () => d.falas.map(({ abertura, ...f }) => f);
+  const completo = () => d.falas.length > d.total;
+  const exportar = {
+    txt: () => [`Debate simulado, com falas geradas por IA (${d.modelo})`, `Pauta: ${d.pauta}`,
+      `Turma: ${d.turma.map((n) => PERSONAGENS[n].nome).join(", ")}`,
+      `Início: ${new Date(d.fonte.registro.inicio_utc).toLocaleString("pt-BR")}`,
+      `Falas geradas: ${d.falas.length - 1} de ${d.total}${completo() ? "" : " (interrompido)"}`, "",
+      ...d.falas.map((f) => `[${f.turno}] ${PERSONAGENS[f.falante].nome}: ${f.texto}\n`)].join("\n"),
+    // BOM no início, para o Excel reconhecer os acentos.
+    csv: () => "\ufeff" + [["debate", "pauta", "semente", "modelo_solicitado", ...CAMPOS],
+      ...exportaveis().map((f) => [nomeDebate(), d.pauta, d.fonte.registro.semente, d.modelo, ...CAMPOS.map((c) => f[c] ?? "")])]
+      .map((l) => l.map((c) => `"${String(c).replaceAll('"', '""')}"`).join(",")).join("\r\n"),
+    json: () => JSON.stringify({ id: nomeDebate(), origem: "versao_web", ...d.fonte.registro, completo: completo(), falas: exportaveis() }, null, 2),
+  };
+  const nomeDebate = () => `debate_${d.fonte.registro.inicio_utc.slice(0, 19).replace(/[-:]/g, "").replace("T", "_")}`;
   const TIPOS = { txt: "text/plain", csv: "text/csv", json: "application/json" };
 
-  // Dentro do claude.ai o download passa pela própria plataforma; fora dele
-  // (arquivo local ou servidor), vale o link de download comum.
-  let salvar = async (nome, blob) => {
+  const salvar = (nome, blob) => {
     const a = novo("a", { href: URL.createObjectURL(blob), download: nome });
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   };
-  if (window.claude?.use) {
-    salvar = async (nome, blob) => {
-      const downloads = await window.claude.use("downloads");
-      if (!downloads) throw new Error("indisponível");
-      await downloads.save({ filename: nome, data: blob });
-    };
-  }
   for (const b of document.querySelectorAll("[data-formato]")) {
-    b.onclick = async () => {
+    b.onclick = () => {
       const f = b.dataset.formato;
-      const nome = `EXEMPLO_debate.${f}`;
-      try {
-        await salvar(nome, new Blob([exportar[f]()], { type: `${TIPOS[f]};charset=utf-8` }));
-        $("f-status").textContent = `${nome} pronto.`;
-      } catch {
-        $("f-status").textContent = "O arquivo não foi baixado. Você pode usar Copiar texto.";
-      }
+      const nome = `${nomeDebate()}.${f}`;
+      salvar(nome, new Blob([exportar[f]()], { type: `${TIPOS[f]};charset=utf-8` }));
+      d.salvas = d.falas.length;
+      $("f-status").textContent = `${nome} baixado.`;
     };
   }
   $("copiar").onclick = async () => {

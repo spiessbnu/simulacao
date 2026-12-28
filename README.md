@@ -30,6 +30,10 @@ Informe uma chave válida da API da OpenAI na tela **Configurações** ou dispon
 
 Durante o debate, use o mouse ou a barra de espaço para avançar, `Ctrl+C` para copiar a fala exibida e `Esc` para sair do debate.
 
+## Versão web
+
+Há também uma versão para o navegador, com a mesma lógica: no Windows, dê dois cliques em `iniciar.bat`. Detalhes em [LEIA-ME-WEB.md](LEIA-ME-WEB.md).
+
 ## Contexto da pesquisa
 
 O projeto é apresentado no artigo *Simulação de Sala de Aula com Agentes Baseados em Large Language Models: um experimento preliminar*. A avaliação exploratória identificou coerência temática e diferenciação estilística básica entre personas, mas também limitações na incorporação recíproca de argumentos e tendência à convergência discursiva. Trata-se de um protótipo de pesquisa, cuja eficácia pedagógica ainda demanda avaliação específica.
