@@ -25,3 +25,11 @@ Na pasta `resultados/`: um `.json` completo e um `.txt` legível por debate, e `
 - **Cinco repetições:** permitem ver a variação entre execuções, mas são poucas para testes estatísticos fortes.
 - **Semente:** fixa o sorteio de falantes, não o texto do modelo. Com a mesma semente, outro modelo pode ser comparado com a mesma ordem de falas.
 - **Unidade de análise:** as falas de um debate dependem umas das outras. Em comparações, trate o debate como unidade, ou use um modelo com efeito por debate.
+
+## Segunda coleta: gpt-6-luna
+
+`coletar_luna.bat` (ou `python coletar_luna.py`) repete os 20 debates com o `gpt-6-luna` e grava em `resultados-luna/`, no mesmo formato. A pasta `resultados/` não é alterada.
+
+- **O que é igual:** pautas, turma, rodadas, memória, prompts, temperatura e sementes. Cada debate tem a mesma ordem de falantes do seu par no `gpt-4o-mini`, o que permite comparar par a par.
+- **O que muda além do modelo:** `reasoning_effort="none"`. O `gpt-6-luna` raciocina por padrão e só aceita temperatura com o raciocínio desligado.
+- **Limites:** a comparação vale para o `gpt-6-luna` sem raciocínio, não para a configuração padrão. A mesma temperatura também não garante a mesma variabilidade em modelos diferentes. Como cada fala depende das anteriores, os textos se afastam ao longo do debate: compare debates, não falas isoladas.
