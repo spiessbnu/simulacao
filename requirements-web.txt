@@ -1,3 +1,0 @@
-fastapi==0.169.1
-openai==2.41.1
-uvicorn==0.58.0
