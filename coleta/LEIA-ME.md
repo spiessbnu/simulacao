@@ -13,7 +13,7 @@ python -m pip install -r requirements.txt
 python coletar.py
 ```
 
-A chave não aparece na tela e não é gravada. Se a coleta parar, rode de novo: os debates prontos são mantidos.
+A chave aparece na tela ao ser colada, mas não é gravada em arquivo. Feche a janela ao terminar. Se a variável de ambiente `OPENAI_API_KEY` estiver definida, o script a usa e não pede a chave. Se a coleta parar, rode de novo: os debates prontos são mantidos.
 
 ## Resultados
 

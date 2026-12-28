@@ -9,18 +9,16 @@ falantes, memória de seis falas, formato do prompt e temperatura. Só o
 tratamento de erros difere: na interface original, uma falha da API vira fala
 de um personagem; aqui, o debate é descartado e refeito na próxima execução.
 
-A chave da API é lida de OPENAI_API_KEY ou pedida em um campo oculto. Ela não é
-gravada nem exibida.
+A chave da API é lida de OPENAI_API_KEY ou pedida na tela, onde fica visível ao
+ser colada. Ela não é gravada em arquivo.
 """
 import csv
-import getpass
 import hashlib
 import json
 import os
 import random
 import sys
 import types
-import warnings
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -160,14 +158,10 @@ def ler_chave():
     if chave:
         print("Usando a chave da variável de ambiente OPENAI_API_KEY.")
         return chave
-    with warnings.catch_warnings():
-        # Se o terminal não consegue ocultar a digitação, é melhor parar.
-        warnings.simplefilter("error", getpass.GetPassWarning)
-        try:
-            chave = getpass.getpass("Cole a chave da OpenAI e tecle Enter (ela não aparece): ")
-        except getpass.GetPassWarning:
-            sys.exit("Este terminal não oculta a chave. Rode pelo Prompt de Comando ou PowerShell.")
-    return chave.strip() or sys.exit("Nenhuma chave informada.")
+    print("A chave ficará visível nesta janela. Feche-a ao terminar.")
+    # Remove espaços e aspas que às vezes vêm junto na colagem.
+    chave = input("Cole a chave da OpenAI e tecle Enter: ").strip().strip("\"'")
+    return chave or sys.exit("Nenhuma chave informada.")
 
 
 def descrever_erro(e):
