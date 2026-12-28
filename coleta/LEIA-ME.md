@@ -33,3 +33,17 @@ Na pasta `resultados/`: um `.json` completo e um `.txt` legível por debate, e `
 - **O que é igual:** pautas, turma, rodadas, memória, prompts, temperatura e sementes. Cada debate tem a mesma ordem de falantes do seu par no `gpt-4o-mini`, o que permite comparar par a par.
 - **O que muda além do modelo:** `reasoning_effort="none"`. O `gpt-6-luna` raciocina por padrão e só aceita temperatura com o raciocínio desligado.
 - **Limites:** a comparação vale para o `gpt-6-luna` sem raciocínio, não para a configuração padrão. A mesma temperatura também não garante a mesma variabilidade em modelos diferentes. Como cada fala depende das anteriores, os textos se afastam ao longo do debate: compare debates, não falas isoladas.
+
+## Terceira coleta: gpt-6-luna com raciocínio
+
+`coletar_luna_raciocinio.bat` repete os 20 debates com o esforço de raciocínio padrão do `gpt-6-luna` (`medium`) e grava em `resultados-luna-raciocinio/`.
+
+| Coleta | Modelo | Raciocínio | Temperatura |
+| --- | --- | --- | --- |
+| `resultados/` | `gpt-4o-mini` | não tem | 0,7 |
+| `resultados-luna/` | `gpt-6-luna` | desligado | 0,7 |
+| `resultados-luna-raciocinio/` | `gpt-6-luna` | `medium` | não enviada |
+
+- **Primeira e segunda:** isolam a troca de modelo.
+- **Segunda e terceira:** mudam o raciocínio e a temperatura ao mesmo tempo. Uma diferença entre elas não pode ser atribuída só ao raciocínio.
+- **Tokens:** na terceira coleta, `tokens_saida` inclui o raciocínio. O valor separado, por fala, está no JSON, em `tokens_raciocinio_por_fala`. O texto do raciocínio não é registrado.
