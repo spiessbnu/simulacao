@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estilos da nova pixel art</title>
-<meta name="claude:search" content="Comparação de três propostas de estilo em pixel art para personagens de uma simulação de sala de aula. A mesma estudante, Sofia, aparece na arte atual e em três desenhos novos, ouvindo e falando, no tamanho da tela e ampliada. Visual de jogo com piso amarelo e molduras marrons.">
+<meta name="claude:search" content="Estudo de estilo em pixel art para personagens de uma simulação de sala de aula. A estudante Sofia aparece sentada à carteira em três poses, ouvindo, preparando a fala e falando, no tamanho do computador e do celular, com as três propostas anteriores para comparação. Visual de jogo com piso amarelo e molduras marrons.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+15&display=swap">
 <style>
@@ -16,16 +16,13 @@ h1, h2, h3 { font-family: var(--pixel); font-weight: 400; line-height: 1.1; marg
 h1 { font-size: clamp(38px, 6vw, 56px); } h2 { font-size: 34px; } h3 { font-size: 24px; }
 p { margin: 8px 0 0; max-width: 68ch; }
 img { image-rendering: pixelated; display: block; }
-.quadro, button { background: var(--creme); box-shadow: 0 -4px var(--marrom), 0 4px var(--marrom), -4px 0 var(--marrom), 4px 0 var(--marrom); }
+.quadro { background: var(--creme); box-shadow: 0 -4px var(--marrom), 0 4px var(--marrom), -4px 0 var(--marrom), 4px 0 var(--marrom); }
 .quadro { padding: 24px; margin: 32px 4px 0; }
-button { border: 0; margin: 4px; padding: 6px 18px; min-height: 44px; font: 24px/1.1 var(--pixel); color: #fff; background: var(--azul); cursor: pointer; }
-:focus-visible { outline: 3px solid var(--azul); outline-offset: 6px; }
 
 .lousa { background: #fff; border: 6px solid var(--azul); margin-top: 26px; padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
 .lousa p { margin: 0; }
 .sala { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 0; margin-top: 24px; }
 .lugar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 242px; text-align: center; }
-.mesa { width: 132px; height: 94px; margin-top: -18px; position: relative; }
 .lugar strong { font: 23px/1.4 var(--pixel); background: var(--creme); padding: 0 10px; margin-top: 8px; }
 .fala strong { background: var(--azul); color: #fff; }
 
@@ -35,29 +32,58 @@ button { border: 0; margin: 4px; padding: 6px 18px; min-height: 44px; font: 24px
 .par figcaption { padding: 6px 0; text-align: center; font-size: 15px; }
 .par img { width: 192px; height: auto; }
 dl { margin: 14px 0 0; display: grid; gap: 10px; } dt { font-weight: 700; } dd { margin: 0; max-width: 60ch; }
-.lista { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
-.lista div { display: flex; gap: 12px; align-items: center; background: var(--claro); padding: 10px; }
-.mini { width: 48px; height: 48px; flex: none; background-repeat: no-repeat; image-rendering: pixelated; }
-@media (max-width: 860px) { .proposta { grid-template-columns: minmax(0, 1fr); } .lista { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 580px) { .sala { grid-template-columns: repeat(2, 1fr); } .quadro { padding: 18px 14px; } .par img { width: 128px; } .par { gap: 10px; } }
+.regua { display: flex; flex-wrap: wrap; justify-content: space-around; align-items: flex-end; gap: 20px 12px; margin-top: 16px; background: var(--piso); padding: 16px 8px; }
+.regua b { display: block; text-align: center; margin-top: 8px; }
+.regua > div > img { margin: auto; }
+.celular { justify-content: center; }
+.antes { margin-top: 48px; }
+.poses { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 860px) { .proposta { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 580px) { .poses { grid-template-columns: repeat(2, 1fr); } .poses .fala { grid-column: 1 / -1; order: -1; } .quadro { padding: 18px 14px; } .par img { width: 128px; } .par { gap: 10px; } }
 </style>
 </head>
 <body>
 <main>
-  <h1>Três estilos para a mesma Sofia</h1>
-  <p>Minha recomendação é a proposta C: o corpo e o gesto mostram quem está falando, mesmo em tamanho pequeno.</p>
+  <h1>Retrato com meio corpo</h1>
+  <p>O rosto é o da proposta A, sem reduzir. O corpo, a carteira e os gestos vêm da C.</p>
 
   <div class="lousa">
-    <p>Aqui a Sofia aparece no tamanho em que fica na tela do debate.</p>
-    <button type="button" id="falar" aria-pressed="false">Ver falando</button>
+    <p>No tamanho da tela do debate, no computador</p>
   </div>
-  <div class="sala" id="sala">
-    <div class="lugar"><img src="sofia-atual.png" width="126" height="126" alt="Sofia na arte atual"><img class="mesa" src="carteira.png" alt=""><strong>Atual</strong></div>
-    <div class="lugar"><img data-e="a" src="sofia-a-ouvindo.png" width="128" height="128" alt="Sofia na proposta A"><img class="mesa" src="carteira.png" alt=""><strong>A. Retrato</strong></div>
-    <div class="lugar"><img data-e="b" src="sofia-b-ouvindo.png" width="128" height="128" alt="Sofia na proposta B"><img class="mesa" src="carteira.png" alt=""><strong>B. Bloco</strong></div>
-    <div class="lugar"><img data-e="c" src="sofia-c-ouvindo.png" width="128" height="160" alt="Sofia na proposta C"><strong>C. Meio corpo</strong></div>
+  <div class="sala poses">
+    <div class="lugar"><img src="sofia-d-ouvindo.png" width="160" height="192" alt="Sofia ouvindo, braços sobre a carteira"><strong>Ouvindo</strong></div>
+    <div class="lugar"><img src="sofia-d-pensando.png" width="160" height="192" alt="Sofia preparando a fala, mão no queixo e olhar para cima"><strong>Preparando</strong></div>
+    <div class="lugar fala"><img src="sofia-d-falando.png" width="160" height="192" alt="Sofia falando, mão erguida"><strong>Falando</strong></div>
   </div>
 
+  <section class="quadro">
+    <h2>O rosto continua do mesmo tamanho</h2>
+    <p>Na tela, a cabeça tem cerca de 88 pixels de altura no Retrato e na combinação. No Meio corpo, eram cerca de 70.</p>
+    <div class="regua">
+      <div><img src="sofia-a-falando.png" width="128" height="128" alt="Proposta A"><b>A. Retrato</b></div>
+      <div><img src="sofia-d-falando.png" width="160" height="192" alt="Combinação de A e C"><b>Combinação</b></div>
+      <div><img src="sofia-c-falando.png" width="128" height="160" alt="Proposta C"><b>C. Meio corpo</b></div>
+    </div>
+  </section>
+
+  <section class="quadro">
+    <h2>No celular</h2>
+    <p>Com quatro estudantes lado a lado, cada um tem cerca de 80 pixels de largura. O gesto continua visível; a boca, bem menos.</p>
+    <div class="regua celular">
+      <img src="sofia-d-ouvindo.png" width="80" height="96" alt="Ouvindo">
+      <img src="sofia-d-pensando.png" width="80" height="96" alt="Preparando">
+      <img src="sofia-d-falando.png" width="80" height="96" alt="Falando">
+    </div>
+  </section>
+
+  <section class="quadro">
+    <h2>O que muda em relação às anteriores</h2>
+    <p><b>Uma terceira pose:</b> a mão no queixo aparece enquanto a pessoa sorteada prepara a fala. Hoje isso é indicado só pelas reticências.</p>
+    <p><b>Mais espaço na tela:</b> cada lugar passa de 126 para 160 pixels de largura, e a carteira fica mais baixa. O ajuste é no tamanho dos lugares; a navegação não muda.</p>
+    <p><b>Proporção estilizada:</b> a cabeça é grande em relação ao tronco. É o que preserva o rosto legível.</p>
+  </section>
+
+  <h2 class="antes">Propostas anteriores</h2>
   <section class="quadro proposta">
     <div class="par">
       <figure><img src="sofia-a-ouvindo.png" alt="Proposta A, ouvindo: retrato em três quartos, sorriso discreto"><figcaption>Ouvindo</figcaption></figure>
@@ -94,7 +120,7 @@ dl { margin: 14px 0 0; display: grid; gap: 10px; } dt { font-weight: 700; } dd {
       <figure><img src="sofia-c-falando.png" alt="Proposta C, falando: boca aberta e mão erguida"><figcaption>Falando</figcaption></figure>
     </div>
     <div>
-      <h2>C. Meio corpo (recomendada)</h2>
+      <h2>C. Meio corpo</h2>
       <p>A personagem está sentada à carteira, com braços e caderno. Quando fala, ergue a mão.</p>
       <dl>
         <div><dt>Ganha</dt><dd>A pose indica quem fala, e a cena passa a parecer uma sala de aula em vez de uma fila de retratos.</dd></div>
@@ -104,35 +130,10 @@ dl { margin: 14px 0 0; display: grid; gap: 10px; } dt { font-weight: 700; } dd {
   </section>
 
   <section class="quadro">
-    <h2>Na lista da transcrição</h2>
-    <p>Nas propostas novas, a miniatura mostra só a cabeça, em vez de encolher a imagem inteira.</p>
-    <div class="lista">
-      <div><img src="sofia-atual.png" width="44" height="44" alt=""><b>Atual</b></div>
-      <div><span class="mini" style="background-image:url(sofia-a-ouvindo.png);background-position:-7px -2px"></span><b>A</b></div>
-      <div><span class="mini" style="background-image:url(sofia-b-ouvindo.png);background-size:64px;background-position:-9px 0"></span><b>B</b></div>
-      <div><span class="mini" style="background-image:url(sofia-c-ouvindo.png);background-position:-7px 0"></span><b>C</b></div>
-    </div>
-  </section>
-
-  <section class="quadro">
     <h2>O que vale para qualquer estilo</h2>
     <p><b>Continua igual:</b> o que identifica cada personagem na arte atual. Na Sofia, são o cabelo claro preso de lado, os óculos vermelhos e a camiseta azul de gola amarela.</p>
     <p><b>Cuidado com estereótipos:</b> uniforme, carteira, material e qualidade do desenho serão os mesmos para toda a turma. Classe, raça e posição política não viram adereço, postura nem expressão negativa. Tons de pele e cabelos seguem a arte atual, com o mesmo cuidado de luz e contraste para todos.</p>
   </section>
 </main>
-<script>
-{
-  const botao = document.getElementById("falar");
-  botao.onclick = () => {
-    const fala = botao.getAttribute("aria-pressed") !== "true";
-    botao.setAttribute("aria-pressed", fala);
-    botao.textContent = fala ? "Ver ouvindo" : "Ver falando";
-    for (const i of document.querySelectorAll("#sala [data-e]")) {
-      i.src = `sofia-${i.dataset.e}-${fala ? "falando" : "ouvindo"}.png`;
-      i.parentNode.classList.toggle("fala", fala);
-    }
-  };
-}
-</script>
 </body>
 </html>
